@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Samavia ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-color: #ffe6f0;
+            --card-front: linear-gradient(135deg, #ff758c, #ff7eb3);
+            --card-inside: #ffffff;
+            --box-base: linear-gradient(135deg, #e0205c, #960d39);
+            --box-lid: linear-gradient(135deg, #f5317f, #c71650);
+            --ribbon: linear-gradient(135deg, #fceabb, #f8b500);
+            --text-dark: #333333;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: var(--bg-color);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Background Canvas for Confetti */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        #hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Main Birthday Card */
+        .scene {
+            perspective: 1000px;
+            z-index: 10;
+            margin-bottom: 40px;
+            cursor: pointer;
+        }
+
+        .card {
+            width: 320px;
+            height: 420px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .card.is-open {
+            transform: rotateY(-180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .card-front {
+            background: var(--card-front);
+            color: white;
+            z-index: 2;
+        }
+
+        .card-front h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 48px;
+            margin: 0;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .card-front p {
+            margin-top: 20px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            animation: pulse 2s infinite;
+        }
+
+        .card-back {
+            background: var(--card-inside);
+            color: var(--text-dark);
+            transform: rotateY(180deg);
+            border: 2px solid #ffe6f0;
+        }
+
+        .card-back h2 {
+            font-family: 'Dancing Script', cursive;
+            color: #e0205c;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .card-back p {
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .signature {
+            font-weight: 700;
+            color: #e0205c;
+            margin-top: 10px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+
+        /* Gift Boxes Container */
+        .gifts-wrapper {
+            display: flex;
+            gap: 25px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .gifts-wrapper.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .gift-box {
+            position: relative;
+            width: 90px;
+            height: 90px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .gift-box:hover {
+            transform: scale(1.05);
+        }
+
+        .box-bottom {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 70px;
+            background: var(--box-base);
+            border-radius: 6px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .box-bottom::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 18px;
+            height: 100%;
+            background: var(--ribbon);
+        }
+
+        .box-number {
+            position: absolute;
+            bottom: -30px;
+            width: 100%;
+            text-align: center;
+            font-weight: 700;
+            color: #c71650;
+        }
+
+        .box-lid {
+            position: absolute;
+            top: 0;
+            left: -5px;
+            width: 100px;
+            height: 25px;
+            background: var(--box-lid);
+            border-radius: 4px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 2;
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transform-origin: top;
+        }
+
+        .box-lid::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 18px;
+            height: 100%;
+            background: var(--ribbon);
+        }
+
+        .bow {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 28px;
+            z-index: 3;
+            transition: all 0.6s ease;
+        }
+
+        .gift-box.opened .box-lid {
+            transform: translateY(-40px) rotateX(70deg);
+            opacity: 0;
+        }
+
+        .gift-box.opened .bow {
+            transform: translate(-50%, -40px) rotateZ(20deg);
+            opacity: 0;
+        }
+
+        /* Modals & Popups */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            z-index: 99;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+            width: 80%;
+            max-width: 400px;
+        }
+
+        .modal.active {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal p {
+            font-size: 18px;
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .close-btn {
+            margin-top: 20px;
+            padding: 10px 25px;
+            background: var(--card-front);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .close-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Final Special Card Animation (Box 3) */
+        .special-card-container {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            perspective: 1000px;
+            margin-bottom: 20px;
+        }
+
+        .special-envelope {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #ff7eb3;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-style: preserve-3d;
+            transition: transform 1s ease;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .special-envelope.open-anim {
+            transform: rotateX(180deg);
+        }
+
+        .special-message {
+            position: absolute;
+            transform: rotateX(180deg);
+            backface-visibility: hidden;
+            background: white;
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+            border: 2px solid #ff7eb3;
+        }
+
+        .special-message h3 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 36px;
+            color: #e0205c;
+            margin: 0;
+        }
+
+        /* Infinite Floating Hearts */
+        .heart {
+            position: absolute;
+            bottom: -50px;
+            font-size: 30px;
+            animation: floatUp linear forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-110vh) scale(1.5) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+    <div id="hearts-container"></div>
+
+    <!-- Main Card -->
+    <div class="scene" onclick="openMainCard()">
+        <div class="card" id="mainCard">
+            <div class="card-face card-front">
+                <h1>Happy Birthday<br>Samavia</h1>
+                <p>Tap to open</p>
+            </div>
+            <div class="card-face card-back">
+                <h2>To the love of my life,</h2>
+                <p>You have the most beautiful, loving, and caring soul. Every moment spent with you is a gift I cherish deeply. I am so grateful for the light you bring into my world.</p>
+                <p>Open the presents below!</p>
+                <div class="signature">Love, Yousuf</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gift Boxes -->
+    <div class="gifts-wrapper" id="giftsContainer">
+        <div class="gift-box" id="box1" onclick="openBox(1)">
+            <div class="bow">🎀</div>
+            <div class="box-lid"></div>
+            <div class="box-bottom"></div>
+            <div class="box-number">Box 1</div>
+        </div>
+        <div class="gift-box" id="box2" onclick="openBox(2)">
+            <div class="bow">🎀</div>
+            <div class="box-lid"></div>
+            <div class="box-bottom"></div>
+            <div class="box-number">Box 2</div>
+        </div>
+        <div class="gift-box" id="box3" onclick="openBox(3)">
+            <div class="bow">🎀</div>
+            <div class="box-lid"></div>
+            <div class="box-bottom"></div>
+            <div class="box-number">Box 3</div>
+        </div>
+    </div>
+
+    <!-- Modal Overlay & Content -->
+    <div class="overlay" id="overlay" onclick="closeModal()"></div>
+
+    <div class="modal" id="modal">
+        <div id="modalContent"></div>
+        <button class="close-btn" onclick="closeModal()">Close</button>
+    </div>
+
+    <script>
+        // Global Background Confetti Loop
+        const bgCanvas = document.getElementById('confetti-canvas');
+        const bgConfetti = confetti.create(bgCanvas, { resize: true, useWorker: true });
+        
+        function randomInRange(min, max) {
+            return Math.random() * (max - min) + min;
+        }
+
+        setInterval(function() {
+            bgConfetti({
+                particleCount: 2,
+                angle: 60,
+                spread: 55,
+                origin: { x: 0 },
+                colors: ['#ff758c', '#ff7eb3', '#ffffff']
+            });
+            bgConfetti({
+                particleCount: 2,
+                angle: 120,
+                spread: 55,
+                origin: { x: 1 },
+                colors: ['#ff758c', '#ff7eb3', '#ffffff']
+            });
+        }, 250);
+
+        // Card and Box Logic
+        let mainCardOpened = false;
+
+        function openMainCard() {
+            if (!mainCardOpened) {
+                document.getElementById('mainCard').classList.add('is-open');
+                setTimeout(() => {
+                    document.getElementById('giftsContainer').classList.add('visible');
+                }, 800);
+                mainCardOpened = true;
+            }
+        }
+
+        const boxMessages = {
+            1: `<p>I am so incredibly grateful to have you in my life. You make every single day better just by being in it. You are my greatest blessing.</p>`,
+            2: `<p>I appreciate your unwavering loyalty more than words can express. I promise you my absolute loyalty and devotion, today and forever.</p>`,
+            3: `
+                <div class="special-card-container">
+                    <div class="special-envelope" id="finalCardAnim">
+                        <div style="font-size: 40px; transform: rotateX(180deg); backface-visibility: hidden;">💌</div>
+                        <div class="special-message">
+                            <h3>My love is more than this!</h3>
+                        </div>
+                    </div>
+                </div>
+            `
+        };
+
+        let heartsInterval = null;
+
+        function openBox(id) {
+            const box = document.getElementById(`box${id}`);
+            if (box.classList.contains('opened')) return; // Already opened
+
+            // Trigger Lid animation
+            box.classList.add('opened');
+
+            // Fire confetti from box position
+            const rect = box.getBoundingClientRect();
+            const originX = (rect.left + rect.width / 2) / window.innerWidth;
+            const originY = (rect.top + rect.height / 2) / window.innerHeight;
+
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { x: originX, y: originY },
+                colors: ['#ffd700', '#ff1493', '#ffffff'],
+                zIndex: 1000
+            });
+
+            // Show Modal after brief delay
+            setTimeout(() => {
+                showModal(id);
+            }, 800);
+        }
+
+        function showModal(id) {
+            const overlay = document.getElementById('overlay');
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+
+            content.innerHTML = boxMessages[id];
+            overlay.classList.add('active');
+            modal.classList.add('active');
+
+            if (id === 3) {
+                // Trigger the final card flip inside the modal after it appears
+                setTimeout(() => {
+                    const finalCard = document.getElementById('finalCardAnim');
+                    if(finalCard) finalCard.classList.add('open-anim');
+                }, 600);
+
+                // Start Infinite Hearts
+                if (!heartsInterval) {
+                    heartsInterval = setInterval(spawnHeart, 150);
+                }
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('overlay').classList.remove('active');
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        function spawnHeart() {
+            const container = document.getElementById('hearts-container');
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerText = ['❤️', '💖', '💘', '💕'][Math.floor(Math.random() * 4)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = randomInRange(3, 6) + 's';
+            container.appendChild(heart);
+
+            // Cleanup
+            setTimeout(() => {
+                heart.remove();
+            }, 6000);
+        }
+    </script>
+</body>
+</html>
